@@ -231,7 +231,7 @@ def understand_query(state: RoleMatchingState) -> dict[str, Any]:
     except (ValidationError, ValueError, json.JSONDecodeError) as error:
         return {
             "status": "needs_clarification",
-            "validation_errors": _errors(state, SAFE_CLARIFICATION_MESSAGE),
+            "validation_errors": _errors(state, "The language service could not interpret this request. Please try again."),
             "workflow_events": _events(
                 state,
                 "LLM output guardrail rejected a response that did not match the query-intent schema.",
@@ -344,6 +344,26 @@ def query_processing_node(state: RoleMatchingState) -> dict[str, Any]:
                 ),
             }
         )
+        apply(route_after_validation(current_state))
+        return updates
+
+    prompt = " ".join(state.get("raw_prompt", "").lower().split())
+    examples = {
+        "process the latest one candidate submission and show five roles for it.": 1,
+        "process the latest five candidate submissions and show five roles for each.": 5,
+    }
+    if prompt in examples:
+        current_state = apply({
+            "query_intent": QueryIntent(
+                action=SUPPORTED_ACTION,
+                candidate_limit=examples[prompt],
+                roles_per_candidate=5,
+                request_summary=state["raw_prompt"].strip(),
+                needs_clarification=False,
+            ).model_dump(mode="json"),
+            "workflow_events": _events(state, "Recognized the built-in candidate matching example."),
+        })
+        current_state = apply(validate_match_request(current_state))
         apply(route_after_validation(current_state))
         return updates
 

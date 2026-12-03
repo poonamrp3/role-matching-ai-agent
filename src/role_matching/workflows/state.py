@@ -33,6 +33,7 @@ class RoleMatchingState(TypedDict, total=False):
     role_matches: list[dict[str, Any]]
     baseline_role_matches: list[dict[str, Any]]
     structured_role_matches: list[dict[str, Any]]
+    pre_rerank_role_matches: list[dict[str, Any]]
     role_retrieval_errors: list[dict[str, str]]
     response_plan: dict[str, Any]
     response_planning_error: str

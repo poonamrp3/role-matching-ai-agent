@@ -20,7 +20,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 from role_matching.tools.gmail_candidate_submissions import GmailCredentialStore
-from role_matching.tools.retrieval_comparison import make_report
+from role_matching.tools.retrieval_comparison import make_report, make_skill_report
 from role_matching.workflows.graph import build_role_matching_graph
 
 
@@ -300,26 +300,45 @@ def save_structured_results(result: dict[str, Any], output_dir: Path) -> str | N
     matches = result.get("structured_role_matches", [])
     if not matches:
         return None
-    fields = ("role_id", "title", "cosine_similarity", "description", "essential_skills", "optional_skills")
-    safe_matches = [
-        {"submission_id": str(candidate["submission_id"]), "roles": [
-            {key: role[key] for key in fields if key in role}
-            for role in candidate.get("roles", [])
-        ]}
-        for candidate in matches
-    ]
+    fields = ("role_id", "title", "cosine_similarity", "description", "essential_skills", "optional_skills",
+              "semantic_rank", "essential_skill_coverage", "optional_skill_coverage", "skill_score",
+              "rerank_score", "matched_essential_skills", "matched_optional_skills")
+
+    def safe_roles(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [
+            {"submission_id": str(candidate["submission_id"]), "roles": [
+                {key: role[key] for key in fields if key in role}
+                for role in candidate.get("roles", [])
+            ]}
+            for candidate in candidates
+        ]
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / "structured-results.json"
     descriptor, temp_path = tempfile.mkstemp(prefix=".structured-results-", suffix=".tmp", dir=output_dir)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as file:
-            json.dump({"retrieval_mode": "structured", "structured_role_matches": safe_matches}, file, indent=2)
+            json.dump({"retrieval_mode": "structured", "structured_role_matches": safe_roles(matches),
+                       "pre_rerank_role_matches": safe_roles(result.get("pre_rerank_role_matches", []))},
+                      file, indent=2)
             file.write("\n")
         os.replace(temp_path, path)
     finally:
         if os.path.exists(temp_path):
             os.unlink(temp_path)
     return str(path)
+
+
+@app.get("/api/skill-comparison", response_class=HTMLResponse)
+def skill_comparison_report() -> HTMLResponse:
+    """Show the latest structured-query roles before and after reranking."""
+    try:
+        results = json.loads((OUTPUT_DIR / "structured-results.json").read_text(encoding="utf-8"))
+        report = make_skill_report(results)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="No structured results found. Run the workflow first.")
+    except (ValueError, KeyError, TypeError):
+        raise HTTPException(status_code=400, detail="Skill comparison is unavailable. Run the structured workflow again.")
+    return HTMLResponse(report, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/health")
@@ -396,6 +415,7 @@ async def run_workflow(request: WorkflowRequest) -> dict[str, Any]:
             response["results_file"] = save_structured_results(
                 result, Path(__file__).resolve().parents[3] / "output")
             response["comparison_available"] = True
+            response["skill_comparison_available"] = bool(result.get("pre_rerank_role_matches"))
         except OSError:
             response["results_file_error"] = "Results were displayed, but the JSON file could not be saved."
     if response["response_type"] == "gmail_connection_required":

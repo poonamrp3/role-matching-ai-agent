@@ -47,6 +47,7 @@ def main() -> None:
         "candidate_embedding_errors": result.get("candidate_embedding_errors", []),
         "baseline_role_matches": result.get("baseline_role_matches", []),
         "structured_role_matches": result.get("structured_role_matches", []),
+        "pre_rerank_role_matches": result.get("pre_rerank_role_matches", []),
         "formatted_results": result.get("formatted_results", []),
         "role_retrieval_errors": result.get("role_retrieval_errors", []),
         "validation_errors": result.get("validation_errors", []),

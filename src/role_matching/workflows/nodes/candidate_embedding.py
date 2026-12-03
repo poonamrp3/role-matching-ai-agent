@@ -1,13 +1,11 @@
 """Create local Nomic query vectors from extracted candidate text."""
 
 from __future__ import annotations
-
 from typing import Any
 
 from role_matching.nomic_embeddings import NomicEmbeddingService
 from role_matching.workflows.nodes.candidate_profile import CandidateProfile, profile_query
 from role_matching.workflows.state import RoleMatchingState
-
 
 def candidate_embedding_node(state: RoleMatchingState) -> dict[str, Any]:
     """Embed candidate text locally; raw text never leaves the MacBook through this node."""

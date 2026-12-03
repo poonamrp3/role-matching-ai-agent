@@ -176,6 +176,7 @@ async function runWorkflow() {
 
             <div v-if="message.result.comparison_available" class="comparison-action">
               <a class="comparison-button" href="/api/comparison" target="_blank" rel="noopener">View baseline comparison</a>
+              <a v-if="message.result.skill_comparison_available" class="comparison-button skill-comparison-button" href="/api/skill-comparison" target="_blank" rel="noopener">View skill reranking</a>
             </div>
             <p v-if="message.result.results_file_error" class="warning">{{ message.result.results_file_error }}</p>
 

@@ -10,7 +10,7 @@ from role_matching.workflows.state import RoleMatchingState
 
 
 HUMAN_REVIEW_NOTE = (
-    "These are semantic retrieval suggestions for human review, not hiring decisions or "
+    "These are retrieval suggestions for human review, not hiring decisions or "
     "qualification probabilities."
 )
 MAX_DISPLAYED_ESSENTIAL_SKILLS = 5

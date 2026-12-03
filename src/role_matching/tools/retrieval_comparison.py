@@ -28,6 +28,43 @@ def indexed(matches: list[dict]) -> dict[str, dict]:
     return result
 
 
+def make_skill_report(results: dict) -> str:
+    """Compare the same structured-query roles before and after skill reranking."""
+    before = indexed(results.get("pre_rerank_role_matches", []))
+    after = indexed(results.get("structured_role_matches", []))
+    if not before or set(before) != set(after):
+        raise ValueError("Before and after results must contain the same submissions")
+    sections = []
+    for number, submission in enumerate(before, 1):
+        original, ranked = before[submission], after[submission]
+        if set(original) != set(ranked):
+            raise ValueError("Reranking must preserve the retrieved roles")
+        rows = []
+        for role_id, role in ranked.items():
+            old_rank, new_rank = original[role_id]["rank"], role["rank"]
+            movement = old_rank - new_rank
+            values = (role["title"], old_rank, new_rank, f"{movement:+d}" if movement else "0",
+                      f'{float(role["cosine_similarity"]):.4f}',
+                      f'{float(role["essential_skill_coverage"]):.1%}',
+                      f'{float(role["optional_skill_coverage"]):.1%}',
+                      f'{float(role["skill_score"]):.4f}', f'{float(role["rerank_score"]):.4f}',
+                      ", ".join(role.get("matched_essential_skills", [])) or "—",
+                      ", ".join(role.get("matched_optional_skills", [])) or "—")
+            rows.append("<tr>" + "".join(f"<td>{escape(value)}</td>" for value in values) + "</tr>")
+        sections.append(
+            f'<section><div class="head"><div><p class="eyebrow">CANDIDATE {number:02d}</p>'
+            f'<h2>Role ranking comparison</h2></div><span>Submission {escape(submission)}</span></div>'
+            '<div class="table"><table><thead><tr><th>Role</th><th>Before</th><th>After</th>'
+            '<th>Change</th><th>Cosine</th><th>Essential coverage</th><th>Optional coverage</th>'
+            '<th>Skill score</th><th>Combined score</th><th>Matched essential role phrases</th>'
+            '<th>Matched optional role phrases</th></tr></thead><tbody>'
+            + "".join(rows) + "</tbody></table></div></section>"
+        )
+    return '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Skill reranking comparison</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#17283d;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1500px;margin:auto;padding:48px 24px 70px}.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:700;color:#167f7a;margin:0 0 8px}h1{font-size:clamp(30px,5vw,42px);line-height:1.15;margin:0 0 12px}h2{font-size:20px;margin:0}p{color:#576a7d}section{margin-top:30px;background:white;border:1px solid #dbe4eb;border-radius:16px;overflow:hidden}.head{padding:24px 26px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.head span{color:#516679;font-size:12px}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;min-width:1200px}th{background:#eff5f7;color:#526b7b;font-size:11px;text-transform:uppercase}th,td{padding:12px 14px;border-top:1px solid #e7eef2}td:first-child{font-weight:600}tr:hover td{background:#f8fbfb}.note{font-size:13px}
+</style></head><body><main><header><p class="eyebrow">ROLE RETRIEVAL</p><h1>Before and after skill reranking</h1><p>The same structured-query roles—up to ten—are reordered for human review.</p></header>''' + "".join(sections) + '''<p class="note">Skill score = 75% essential coverage + 25% optional coverage. Combined score = 75% normalized cosine + 25% skill score. Positive rank change means a role moved up. Matches use exact normalized whole phrases; they are not verified qualifications. A zero may indicate different wording or missing skills. Scores are retrieval signals, not hiring decisions.</p></main></body></html>'''
+
+
 def make_report(baseline: dict, structured: dict) -> str:
     left = indexed(baseline.get("baseline_role_matches", []))
     right = indexed(structured.get("structured_role_matches", []))
