@@ -1,7 +1,7 @@
 """Top-level LangGraph composition for the role-matching system.
 
 Open this file to see the system-level workflow. Each named node is implemented in a single module
-under `workflows/nodes/`, so later Gmail, profile, embedding, retrieval, and response nodes can be
+under `nodes/`, so later Gmail, profile, embedding, retrieval, and response nodes can be
 added here without turning this file into an implementation dump.
 
 Current workflow:
@@ -20,16 +20,16 @@ from __future__ import annotations
 
 from langgraph.graph import END, START, StateGraph
 
-from role_matching.workflows.nodes.candidate_embedding import candidate_embedding_node
-from role_matching.workflows.nodes.candidate_profile import candidate_profile_node
-from role_matching.workflows.nodes.candidate_text_extraction import candidate_text_extraction_node
-from role_matching.workflows.nodes.gmail_connection import gmail_connection_node
-from role_matching.workflows.nodes.gmail_retrieval import gmail_retrieval_node
-from role_matching.workflows.nodes.query_processing import query_processing_node
-from role_matching.workflows.nodes.response_planning import response_planning_node
-from role_matching.workflows.nodes.result_formatting import result_formatting_node
-from role_matching.workflows.nodes.role_retrieval import role_retrieval_node
-from role_matching.workflows.state import RoleMatchingState
+from role_matching.nodes.candidate_embedding import candidate_embedding_node
+from role_matching.nodes.candidate_profile import candidate_profile_node
+from role_matching.nodes.candidate_text_extraction import candidate_text_extraction_node
+from role_matching.nodes.gmail_connection import gmail_connection_node
+from role_matching.nodes.gmail_retrieval import gmail_retrieval_node
+from role_matching.nodes.query_processing import query_processing_node
+from role_matching.nodes.response_planning import response_planning_node
+from role_matching.nodes.result_formatting import result_formatting_node
+from role_matching.nodes.role_retrieval import role_retrieval_node
+from role_matching.state import RoleMatchingState
 
 
 def _route_after_query_processing(state: RoleMatchingState) -> str:
@@ -90,7 +90,7 @@ def build_role_matching_graph():
     graph.add_node("response_planning", response_planning_node)
     graph.add_node("result_formatting", result_formatting_node)
     graph.add_edge(START, "query_processing")
-    graph.add_conditional_edges(
+    '''graph.add_conditional_edges(
         "query_processing",
         _route_after_query_processing,
         {"gmail_connection": "gmail_connection", "end": END},
@@ -122,5 +122,8 @@ def build_role_matching_graph():
         {"response_planning": "response_planning", "end": END},
     )
     graph.add_edge("response_planning", "result_formatting")
-    graph.add_edge("result_formatting", END)
+    graph.add_edge("result_formatting", END)'''
     return graph.compile()
+
+
+graph = build_role_matching_graph()

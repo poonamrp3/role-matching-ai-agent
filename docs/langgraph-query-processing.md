@@ -2,8 +2,8 @@
 
 ## Position in the system graph
 
-The top-level system graph is `src/role_matching/workflows/graph.py`. It currently contains one
-node: `query_processing`, implemented in `src/role_matching/workflows/nodes/query_processing.py`.
+The top-level system graph is `role_matching/agent.py`. It currently contains one
+node: `query_processing`, implemented in `role_matching/nodes/query_processing.py`.
 It turns a terminal-provided recruiter command into a validated `MatchRequest`.
 
 ```text

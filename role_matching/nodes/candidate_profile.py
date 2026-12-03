@@ -7,7 +7,7 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationError, model_validator
 
 from role_matching.llm_client import LLMSettings, get_llm_client
-from role_matching.workflows.state import RoleMatchingState
+from role_matching.state import RoleMatchingState
 
 
 ProfileItem = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]

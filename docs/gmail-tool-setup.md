@@ -26,7 +26,7 @@ applications-only mailbox—not a personal mailbox.
 
    ```bash
    cd /Users/poonampawar/Documents/ChatGPT/CrowdDoing_Roles_Processing
-   pip install -r requirements-stage5-gmail.txt
+   pip install -r requirements.txt
    ```
 
 5. Generate an encryption key. Store this value in a password manager or secure local secret

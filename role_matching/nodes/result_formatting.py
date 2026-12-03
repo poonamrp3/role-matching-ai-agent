@@ -5,8 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from role_matching.workflows.schemas import ResponsePlan
-from role_matching.workflows.state import RoleMatchingState
+from role_matching.schemas import ResponsePlan
+from role_matching.state import RoleMatchingState
 
 
 HUMAN_REVIEW_NOTE = (

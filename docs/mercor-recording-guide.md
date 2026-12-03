@@ -31,7 +31,7 @@ Show the existing UI briefly, if useful, then return to PyCharm.
 
 ## 2. Explain the existing workflow
 
-Open `src/role_matching/workflows/graph.py` and trace: query processing, Gmail connection,
+Open `role_matching/agent.py` and trace: query processing, Gmail connection,
 submission retrieval, text extraction, candidate profile, candidate embedding, role retrieval,
 response planning and result formatting. Explain that the baseline path bypasses the profile node.
 
@@ -41,7 +41,7 @@ output remains capped at the requested maximum of five.
 
 ## 3. Implement candidate_profile.py on camera
 
-Use the prepared implementation in `src/role_matching/workflows/nodes/candidate_profile.py` as
+Use the prepared implementation in `role_matching/nodes/candidate_profile.py` as
 your reference. Build and explain these pieces in order:
 
 1. Imports: JSON, Pydantic validation, the configured LLM client and workflow state.
@@ -71,7 +71,7 @@ With the same synthetic candidate as the saved baseline, run in the PyCharm term
 fresh output filename:
 
 ```bash
-PYTHONPATH=src /Users/poonampawar/miniconda3/bin/python scripts/run_query_workflow.py --mode structured --output output/recording-structured.json "Process the latest one candidate submission and show five roles"
+/Users/poonampawar/miniconda3/bin/python scripts/run_query_workflow.py --mode structured --output output/recording-structured.json "Process the latest one candidate submission and show five roles"
 ```
 
 Inspect `status`, `candidate_profile_errors`, `candidate_embedding_summary` and
@@ -100,7 +100,7 @@ to PyCharm for the explanation so most recorded activity remains in the selected
 Run the existing regression tests in the configured environment and explain the relevant results:
 
 ```bash
-PYTHONPATH=src /Users/poonampawar/miniconda3/bin/python -m unittest discover -s tests -v
+/Users/poonampawar/miniconda3/bin/python -m unittest discover -s tests -v
 ```
 
 Summarize what was actually implemented, observed ranking changes and limitations. If the final

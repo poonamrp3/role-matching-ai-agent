@@ -44,7 +44,8 @@ may forward the text to a remote provider. Check the provider's data handling be
 
 ```text
 scripts/   Deterministic pipeline, embedding, Qdrant, Gmail, and inspection scripts
-src/       Reusable tool implementations
+role_matching/  Agent graph, nodes, tools, and API
+frontend/       Vue interface
 docs/      Design decisions and implementation notes
 ```
 
@@ -70,6 +71,9 @@ python scripts/run_query_workflow.py "Process the latest five candidate submissi
 ```
 
 See the files in `docs/` for design rationale and Gmail setup instructions.
+
+Install the Python dependencies with `python -m pip install -r requirements.txt`.
+`langgraph.json` exposes the compiled graph in `role_matching/agent.py` for LangGraph tooling.
 
 ## Local Vue interface
 

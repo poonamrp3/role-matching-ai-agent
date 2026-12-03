@@ -16,8 +16,9 @@ class RoleMatchingState(TypedDict, total=False):
     retrieval_mode: Literal["baseline", "structured"]
     llm_connection_ok: bool
     available_models: list[str]
-    query_intent: dict[str, Any]
-    match_request: dict[str, Any]
+    guardrail_result: dict[str, Any]
+    query_intent: dict[str, Any] | None
+    match_request: dict[str, Any] | None
     gmail_connection_ok: bool
     gmail_access_token_refreshed: bool
     submission_references: list[dict[str, str]]

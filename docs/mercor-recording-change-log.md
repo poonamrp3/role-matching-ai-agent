@@ -11,12 +11,12 @@ rewriting every change on camera. Follow Mercor's applicable recording and start
 
 ## Step 1: Full-text baseline, top ten unique active occupations
 
-1. In `src/role_matching/tools/qdrant_role_search.py`, permit an internal limit of ten; expand
+1. In `role_matching/tools/qdrant_role_search.py`, permit an internal limit of ten; expand
    the fetched point pool until there are enough unique parent roles or the active points are
    exhausted, keeping cosine order and closing the client.
-2. In `src/role_matching/workflows/nodes/role_retrieval.py`, search for ten roles per existing
+2. In `role_matching/nodes/role_retrieval.py`, search for ten roles per existing
    candidate vector, keep the full baseline, and pass only the requested one to five downstream.
-3. Add `baseline_role_matches` to `src/role_matching/workflows/state.py` and include it in the
+3. Add `baseline_role_matches` to `role_matching/state.py` and include it in the
    safe JSON from `scripts/run_query_workflow.py`.
 4. Update `docs/role-retrieval-node.md` and add regression tests in `tests/test_baseline_retrieval.py`.
 

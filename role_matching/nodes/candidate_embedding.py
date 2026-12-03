@@ -4,8 +4,8 @@ from __future__ import annotations
 from typing import Any
 
 from role_matching.nomic_embeddings import NomicEmbeddingService
-from role_matching.workflows.nodes.candidate_profile import CandidateProfile, profile_query
-from role_matching.workflows.state import RoleMatchingState
+from role_matching.nodes.candidate_profile import CandidateProfile, profile_query
+from role_matching.state import RoleMatchingState
 
 def candidate_embedding_node(state: RoleMatchingState) -> dict[str, Any]:
     """Embed candidate text locally; raw text never leaves the MacBook through this node."""

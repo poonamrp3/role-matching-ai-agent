@@ -11,7 +11,7 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import FieldCondition, Filter, MatchValue
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_STORAGE_PATH = PROJECT_ROOT / "data" / "qdrant"
 DEFAULT_COLLECTION = "esco_roles_v1"
 VECTOR_DIMENSIONS = 512

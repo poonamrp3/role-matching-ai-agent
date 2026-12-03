@@ -7,8 +7,8 @@ import unicodedata
 from typing import Any
 
 from role_matching.tools.qdrant_role_search import QdrantRoleSearchTool, as_json_ready
-from role_matching.workflows.schemas import MatchRequest
-from role_matching.workflows.state import RoleMatchingState
+from role_matching.schemas import MatchRequest
+from role_matching.state import RoleMatchingState
 
 BASELINE_ROLE_LIMIT = 10
 

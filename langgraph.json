@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "role_matching": "./role_matching/agent.py:graph"
+  },
+  "env": ".env"
+}

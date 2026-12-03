@@ -1,3 +1,0 @@
-# Local API for the Vue interview-demo UI.
-fastapi>=0.115,<1
-uvicorn[standard]>=0.30,<1

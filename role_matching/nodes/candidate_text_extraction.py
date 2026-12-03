@@ -10,13 +10,13 @@ from role_matching.tools.gmail_candidate_submissions import (
     GmailConnectionRequired,
     GmailCredentialStore,
 )
-from role_matching.workflows.nodes.gmail_retrieval import (
+from role_matching.nodes.gmail_retrieval import (
     DEFAULT_GMAIL_CONNECTION_ID,
     DEFAULT_GMAIL_SUBMISSIONS_LABEL,
     GMAIL_CONNECTION_ID_ENV,
     GMAIL_SUBMISSIONS_LABEL_ENV,
 )
-from role_matching.workflows.state import RoleMatchingState
+from role_matching.state import RoleMatchingState
 
 
 def candidate_text_extraction_node(state: RoleMatchingState) -> dict[str, Any]:

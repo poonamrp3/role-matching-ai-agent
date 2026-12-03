@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-from role_matching.workflows.graph import build_role_matching_graph
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from role_matching.agent import build_role_matching_graph
 
 
 def main() -> None:

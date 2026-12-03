@@ -7,7 +7,7 @@ deployment to a public host.
 ## First-time setup
 
 ```bash
-python -m pip install -r requirements-ui.txt
+python -m pip install -r requirements.txt
 cd frontend
 npm install
 ```
@@ -20,7 +20,7 @@ Terminal 1 starts the protected Python API:
 
 ```bash
 cd /Users/poonampawar/Documents/ChatGPT/CrowdDoing_Roles_Processing
-python -m uvicorn role_matching.api.app:app --app-dir src --host 127.0.0.1 --port 8000
+python -m uvicorn role_matching.api.app:app --host 127.0.0.1 --port 8000
 ```
 
 Terminal 2 starts the Vue interface:
@@ -47,6 +47,6 @@ report using `output/baseline-results.json` and the latest structured results. I
 submission IDs match and reports an error if they do not. Each click also saves or replaces
 `output/retrieval-comparison.html` and opens that styled report in a new browser tab.
 
-`src/role_matching/tools/retrieval_comparison.py` builds the comparison table and HTML. Both the
+`role_matching/tools/retrieval_comparison.py` builds the comparison table and HTML. Both the
 UI's API endpoint and the optional `scripts/compare_retrieval_results.py` command use this same
 report generator. It compares recorded rankings; it does not retrieve or rerank occupations.

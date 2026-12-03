@@ -23,7 +23,7 @@ already excluded from Git.
 ## Install and verify
 
 ```bash
-python -m pip install -r requirements-stage6-query.txt
+python -m pip install -r requirements.txt
 python scripts/check_local_llm.py
 ```
 
@@ -35,7 +35,7 @@ connection-ok
 
 ## Design boundary
 
-`src/role_matching/llm_client.py` is the only module that knows the provider URL, API key, model,
+`role_matching/llm_client.py` is the only module that knows the provider URL, API key, model,
 and timeout. Every workflow node imports `get_llm_client()` rather than creating its own
 provider-specific client. This makes a later migration to an official provider an isolated
 configuration change.

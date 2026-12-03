@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from role_matching.tools.gmail_candidate_submissions import GmailCredentialStore
 from role_matching.tools.retrieval_comparison import make_report, make_skill_report
-from role_matching.workflows.graph import build_role_matching_graph
+from role_matching.agent import build_role_matching_graph
 
 
 load_dotenv()
@@ -48,7 +48,7 @@ _CONVERSATIONS: dict[str, dict[str, Any]] = {}
 GMAIL_CONNECTION_ID_ENV = "GMAIL_CONNECTION_ID"
 GMAIL_CLIENT_SECRETS_PATH_ENV = "GMAIL_OAUTH_CLIENT_SECRETS_PATH"
 DEFAULT_GMAIL_CONNECTION_ID = "demo-applications-mailbox"
-OUTPUT_DIR = Path(__file__).resolve().parents[3] / "output"
+OUTPUT_DIR = Path(__file__).resolve().parents[2] / "output"
 _gmail_connection_lock = threading.Lock()
 _gmail_connection_job: dict[str, str | int | None] = {
     "status": "idle",
@@ -413,7 +413,7 @@ async def run_workflow(request: WorkflowRequest) -> dict[str, Any]:
     if result.get("structured_role_matches"):
         try:
             response["results_file"] = save_structured_results(
-                result, Path(__file__).resolve().parents[3] / "output")
+                result, OUTPUT_DIR)
             response["comparison_available"] = True
             response["skill_comparison_available"] = bool(result.get("pre_rerank_role_matches"))
         except OSError:

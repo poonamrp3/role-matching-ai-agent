@@ -13,7 +13,7 @@ from role_matching.tools.gmail_candidate_submissions import (
     GmailConnectionRequired,
     GmailCredentialStore,
 )
-from role_matching.workflows.state import RoleMatchingState
+from role_matching.state import RoleMatchingState
 
 
 GMAIL_CONNECTION_ID_ENV = "GMAIL_CONNECTION_ID"

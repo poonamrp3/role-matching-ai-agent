@@ -11,8 +11,8 @@ from role_matching.tools.gmail_candidate_submissions import (
     GmailConnectionRequired,
     GmailCredentialStore,
 )
-from role_matching.workflows.schemas import MatchRequest
-from role_matching.workflows.state import RoleMatchingState
+from role_matching.schemas import MatchRequest
+from role_matching.state import RoleMatchingState
 
 
 GMAIL_SUBMISSIONS_LABEL_ENV = "GMAIL_SUBMISSIONS_LABEL"

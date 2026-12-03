@@ -16,8 +16,8 @@ from openai import BadRequestError
 from pydantic import ValidationError
 
 from role_matching.llm_client import LLMSettings, get_llm_client
-from role_matching.workflows.schemas import MatchRequest, ResponsePlan
-from role_matching.workflows.state import RoleMatchingState
+from role_matching.schemas import MatchRequest, ResponsePlan
+from role_matching.state import RoleMatchingState
 
 
 RESPONSE_PLANNING_SYSTEM_PROMPT = """You create a JSON display plan for a recruiter-facing role-matching response.

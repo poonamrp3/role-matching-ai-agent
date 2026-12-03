@@ -35,7 +35,7 @@ from role_matching.tools.candidate_submissions import (
 
 GMAIL_READONLY_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
 TOKEN_ENCRYPTION_KEY_ENV = "GMAIL_TOKEN_ENCRYPTION_KEY"
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TOKEN_DB_PATH = PROJECT_ROOT / "data" / "runtime" / "gmail_tokens.db"
 MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
 ALLOWED_ATTACHMENT_TYPES = {
