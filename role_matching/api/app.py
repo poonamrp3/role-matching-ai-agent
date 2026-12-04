@@ -37,7 +37,7 @@ app.add_middleware(
 
 
 class WorkflowRequest(BaseModel):
-    prompt: str = Field(min_length=3, max_length=1000)
+    prompt: str
     conversation_id: str = Field(min_length=1, max_length=100)
 
 
@@ -174,104 +174,6 @@ def _begin_gmail_connection() -> dict[str, str | bool | None]:
     }
 
 
-def _grounded_conversation_follow_up(
-    prompt: str, conversation: dict[str, Any] | None
-) -> dict[str, Any] | None:
-    """Answer narrowly supported, evidence-bounded follow-ups from safe conversation state.
-
-    The current retrieval design matches a whole candidate document to a whole role document. It
-    does *not* yet produce per-skill proof from a resumé. The response therefore exposes the
-    top retrieved role's ESCO essential skills and makes that limitation explicit.
-    """
-
-    normalized = prompt.lower()
-    summary_request = any(phrase in normalized for phrase in ("summarize", "summary", "what we did"))
-    skills_request = "skill" in normalized
-    if not summary_request and not skills_request:
-        return None
-    candidates = (conversation or {}).get("formatted_results", [])
-    if not candidates:
-        if summary_request:
-            return {
-                "status": "completed",
-                "response_type": "conversation_summary",
-                "assistant_message": (
-                    "There is no completed candidate-matching result in this conversation yet. "
-                    "Ask me to process candidate submissions first, and I can then summarise "
-                    "the retrieved role suggestions."
-                ),
-                "formatted_results": [],
-                "gmail_connection_ok": None,
-                "validation_errors": [],
-                "workflow_events": ["Returned a grounded empty-conversation summary; no tools were called."],
-            }
-        return None
-
-    if summary_request:
-        summaries = []
-        for candidate in candidates:
-            profile = candidate.get("candidate_profile", {})
-            roles = candidate.get("role_suggestions", [])
-            role_names = ", ".join(str(role.get("title", "role")) for role in roles[:3])
-            summaries.append(
-                f"{profile.get('display_name', 'Candidate submission')}: top suggestions were {role_names or 'unavailable'}."
-            )
-        return {
-            "status": "completed",
-            "response_type": "conversation_summary",
-            "assistant_message": (
-                f"So far, I processed {len(candidates)} candidate submission(s) and retrieved "
-                "active ESCO role suggestions. " + " ".join(summaries)
-            ),
-            "formatted_results": [],
-            "gmail_connection_ok": None,
-            "validation_errors": [],
-            "workflow_events": [
-                "Answered a grounded summary request from the active local conversation.",
-                "No additional Gmail or Qdrant retrieval was performed.",
-            ],
-        }
-
-    candidate = candidates[0]
-    roles = candidate.get("role_suggestions", [])
-    if not roles:
-        return None
-    top_role = roles[0]
-    profile = candidate.get("candidate_profile", {})
-    candidate_name = profile.get("display_name", "the candidate")
-    role_name = top_role.get("title", "the top suggested role")
-    skills = top_role.get("essential_skills", [])
-    if not skills:
-        # Titles-only responses deliberately omit skills from the UI payload. The API retains
-        # safe retrieved-role metadata for grounded skills follow-ups in the same conversation.
-        detailed_matches = (conversation or {}).get("role_matches", [])
-        if detailed_matches:
-            skills = detailed_matches[0].get("roles", [{}])[0].get("essential_skills", [])
-    return {
-        "status": "completed",
-        "response_type": "follow_up",
-        "assistant_message": (
-            f"For {candidate_name}, the top suggested role is {role_name}. "
-            "Below are the ESCO essential skills associated with that role."
-        ),
-        "follow_up": {
-            "candidate_name": candidate_name,
-            "role_title": role_name,
-            "essential_skills": skills,
-            "evidence_note": (
-                "This prototype made a role-level semantic retrieval match. These are role "
-                "requirements, not individually verified skills from the candidate's resumé."
-            ),
-        },
-        "formatted_results": [],
-        "gmail_connection_ok": True,
-        "validation_errors": [],
-        "workflow_events": [
-            "Answered a grounded skills follow-up from the active local conversation.",
-            "No additional Gmail or Qdrant retrieval was performed.",
-        ],
-    }
-
 
 def safe_workflow_response(result: dict[str, Any]) -> dict[str, Any]:
     """Select only API-safe fields from LangGraph state."""
@@ -280,6 +182,10 @@ def safe_workflow_response(result: dict[str, Any]) -> dict[str, Any]:
         "status": result.get("status"),
         "response_type": result.get("response_type", "match_results"),
         "assistant_message": result.get("assistant_message"),
+        "guardrail_result": result.get("guardrail_result"),
+        "llm_safety_result": result.get("llm_safety_result"),
+        "query_intent": result.get("query_intent"),
+        "plan_coordination": result.get("plan_coordination"),
         "follow_up": result.get("follow_up"),
         "response_plan": result.get("response_plan"),
         "match_request": result.get("match_request"),
@@ -394,16 +300,10 @@ async def run_workflow(request: WorkflowRequest) -> dict[str, Any]:
     recruiter request at a time.
     """
 
-    follow_up = _grounded_conversation_follow_up(
-        request.prompt.strip(), _CONVERSATIONS.get(request.conversation_id)
-    )
-    if follow_up:
-        return safe_workflow_response(follow_up)
-
     graph = build_role_matching_graph()
     result = graph.invoke(
         {
-            "raw_prompt": request.prompt.strip(),
+            "raw_prompt": request.prompt,
             "status": "pending",
             "validation_errors": [],
             "workflow_events": [],

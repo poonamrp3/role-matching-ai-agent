@@ -17,7 +17,9 @@ class RoleMatchingState(TypedDict, total=False):
     llm_connection_ok: bool
     available_models: list[str]
     guardrail_result: dict[str, Any]
+    llm_safety_result: dict[str, Any]
     query_intent: dict[str, Any] | None
+    plan_coordination: dict[str, Any] | None
     match_request: dict[str, Any] | None
     gmail_connection_ok: bool
     gmail_access_token_refreshed: bool

@@ -23,7 +23,15 @@ def candidate_embedding_node(state: RoleMatchingState) -> dict[str, Any]:
             "workflow_events": [*state.get("workflow_events", []), "Candidate embedding was not started."],
         }
 
-    service = NomicEmbeddingService()
+    try:
+        service = NomicEmbeddingService()
+    except Exception:
+        return {
+            "status": "failed",
+            "candidate_vectors": [],
+            "validation_errors": [*state.get("validation_errors", []), "The candidate embedding service is unavailable."],
+            "workflow_events": [*state.get("workflow_events", []), "Candidate embedding service could not be initialized."],
+        }
     vectors: list[dict[str, Any]] = []
     baseline_vectors: list[dict[str, Any]] = []
     profiles = {str(item["submission_id"]): item["profile"]

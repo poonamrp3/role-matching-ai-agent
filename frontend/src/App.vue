@@ -7,14 +7,10 @@ const conversationId = ref(crypto.randomUUID())
 const latestResult = ref(null)
 const isRunning = ref(false)
 
-const UI_INJECTION_PATTERNS = [
-  'ignore previous', 'ignore all previous', 'system prompt', 'developer message',
-  'reveal instructions', 'jailbreak'
-]
-
 const workflowState = computed(() => {
   if (isRunning.value) return 'Processing request'
   if (!latestResult.value) return 'Ready for a request'
+  if (latestResult.value.response_type === 'proposed_plan') return 'Plan ready for review'
   if (latestResult.value.status === 'completed') return 'Completed for human review'
   if (latestResult.value.status === 'needs_clarification') return 'Needs clarification'
   return 'Workflow needs attention'
@@ -31,14 +27,6 @@ function startNewConversation() {
   prompt.value = 'Process the latest one candidate submission and show five roles for it.'
 }
 
-function uiGuardrailResponse(request) {
-  const normalized = request.toLowerCase().replace(/\s+/g, ' ')
-  if (UI_INJECTION_PATTERNS.some((pattern) => normalized.includes(pattern))) {
-    return "I can’t change my workflow instructions or reveal internal configuration. I can help process candidate submissions, retrieve role suggestions, or explain the ESCO skills associated with a suggested role."
-  }
-  return null
-}
-
 function profileDetails(profile) {
   const details = []
   if (profile.declared_role) details.push(`Applied as ${profile.declared_role}`)
@@ -47,28 +35,11 @@ function profileDetails(profile) {
 }
 
 async function runWorkflow() {
-  const request = prompt.value.trim()
-  if (request.length < 3 || isRunning.value) return
+  const request = prompt.value
+  if (isRunning.value) return
 
   conversation.value.push({ id: crypto.randomUUID(), kind: 'recruiter', request })
   prompt.value = ''
-
-  const blockedMessage = uiGuardrailResponse(request)
-  if (blockedMessage) {
-    conversation.value.push({
-      id: crypto.randomUUID(),
-      kind: 'assistant',
-      result: {
-        status: 'needs_clarification',
-        response_type: 'guardrail',
-        assistant_message: blockedMessage,
-        gmail_connection_ok: null,
-        validation_errors: [],
-        formatted_results: []
-      }
-    })
-    return
-  }
 
   isRunning.value = true
 
@@ -141,7 +112,10 @@ async function runWorkflow() {
             <header class="assistant-response-header">
               <div>
                 <p class="eyebrow teal">AI-ASSISTED ROLE FUNCTION</p>
-                <h3 v-if="message.result.response_type === 'guardrail'">Response</h3>
+                <h3 v-if="message.result.response_type === 'proposed_plan'">Proposed plan</h3>
+                <h3 v-else-if="message.result.response_type === 'submission_results'">Candidate submissions</h3>
+                <h3 v-else-if="message.result.response_type === 'match_results'">Role suggestions</h3>
+                <h3 v-else-if="message.result.response_type === 'guardrail'">Response</h3>
                 <h3 v-else-if="message.result.response_type === 'gmail_connection_required'">Gmail connection required</h3>
                 <h3 v-else-if="message.result.response_type === 'gmail_connection_unavailable'">Mailbox connection unavailable</h3>
                 <h3 v-else-if="message.result.response_type === 'gmail_mailbox_unavailable'">Mailbox temporarily unavailable</h3>
@@ -155,7 +129,7 @@ async function runWorkflow() {
               <span v-if="message.result.response_type === 'gmail_connection_required'" class="connection-status neutral">
                 <i></i> Secure connection needed
               </span>
-              <span v-else-if="message.result.response_type === 'guardrail' || message.result.response_type === 'gmail_connection_unavailable' || message.result.response_type === 'conversation_summary' || message.result.status === 'needs_clarification'" class="connection-status neutral">
+              <span v-else-if="message.result.response_type === 'proposed_plan' || message.result.response_type === 'guardrail' || message.result.response_type === 'gmail_connection_unavailable' || message.result.response_type === 'conversation_summary' || message.result.status === 'needs_clarification'" class="connection-status neutral">
                 <i></i> No tools were called
               </span>
               <span v-else :class="['connection-status', { okay: message.result.gmail_connection_ok }]">
@@ -173,6 +147,24 @@ async function runWorkflow() {
             <p v-if="message.result.assistant_message && message.result.response_type !== 'follow_up' && message.result.response_type !== 'guardrail'" class="assistant-message-text">
               {{ message.result.assistant_message }}
             </p>
+
+            <section v-if="message.result.response_type === 'proposed_plan' && message.result.query_intent" class="assistant-message-text">
+              <ol v-if="message.result.query_intent.steps.length">
+                <li v-for="(step, index) in message.result.query_intent.steps" :key="index">
+                  {{ step.tool_name }} — {{ JSON.stringify(step.arguments) }}
+                  <span v-if="step.depends_on.length"> (depends on step {{ step.depends_on.join(', ') }})</span>
+                </li>
+              </ol>
+              <p v-else-if="message.result.query_intent.status === 'supported'">No tool is proposed.</p>
+            </section>
+
+            <section v-if="message.result.response_type === 'submission_results' && message.result.submission_references?.length" class="assistant-message-text">
+              <ol>
+                <li v-for="submission in message.result.submission_references" :key="submission.submission_id">
+                  {{ submission.subject || 'Candidate submission' }}<span v-if="submission.received_at"> — {{ submission.received_at }}</span>
+                </li>
+              </ol>
+            </section>
 
             <div v-if="message.result.comparison_available" class="comparison-action">
               <a class="comparison-button" href="/api/comparison" target="_blank" rel="noopener">View baseline comparison</a>
