@@ -103,40 +103,6 @@ def build_role_matching_graph():
     graph.add_edge("result_formatting", "execution_result")
     graph.add_edge("execution_result", END)
     graph.add_edge("execution_failure", END)
-
-    '''graph.add_conditional_edges(
-        "query_processing",
-        _route_after_query_processing,
-        {"gmail_connection": "gmail_connection", "end": END},
-    )
-    graph.add_conditional_edges(
-        "gmail_connection",
-        _route_after_gmail_connection,
-        {"gmail_retrieval": "gmail_retrieval", "end": END},
-    )
-    graph.add_conditional_edges(
-        "gmail_retrieval",
-        _route_after_gmail_retrieval,
-        {"candidate_text_extraction": "candidate_text_extraction", "end": END},
-    )
-    graph.add_conditional_edges(
-        "candidate_text_extraction",
-        _route_after_candidate_extraction,
-        {"candidate_profile": "candidate_profile", "candidate_embedding": "candidate_embedding", "end": END},
-    )
-    graph.add_edge("candidate_profile", "candidate_embedding")
-    graph.add_conditional_edges(
-        "candidate_embedding",
-        _route_after_candidate_embedding,
-        {"role_retrieval": "role_retrieval", "end": END},
-    )
-    graph.add_conditional_edges(
-        "role_retrieval",
-        _route_after_role_retrieval,
-        {"response_planning": "response_planning", "end": END},
-    )
-    graph.add_edge("response_planning", "result_formatting")
-    graph.add_edge("result_formatting", END)'''
     return graph.compile()
 
 
